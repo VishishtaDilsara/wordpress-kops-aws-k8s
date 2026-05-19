@@ -1,0 +1,26 @@
+mysql:
+  image:
+    repository: mysql
+    tag: "8.0"
+  port: 3306
+  pvc:
+    storageClassName: default
+    storage: 1Gi
+
+wordpress:
+  image:
+    repository: wordpress
+    tag: latest
+  port: 80
+  pvc:
+    storageClassName: default
+    storage: 3Gi
+  ingress:
+    host: wordpress.vishdevops.systems
+    ingressClass: nginx
+
+secret:
+  mysqlRootPassword: cm9vdHBhc3N3b3Jk
+  mysqlPassword: d29yZHByZXNzcGFzcw==
+  mysqlDatabase: d29yZHByZXNz
+  mysqlUser: d29yZHByZXNz

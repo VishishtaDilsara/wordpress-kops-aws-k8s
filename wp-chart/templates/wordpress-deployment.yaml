@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "wp-chart.fullname" . }}-wordpress
+  labels:
+    {{- include "wp-chart.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: wordpress
+      tier: frontend
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: wordpress
+        tier: frontend
+    spec:
+      containers:
+      - image: {{ .Values.wordpress.image.repository }}:{{ .Values.wordpress.image.tag }}
+        name: wordpress
+        env:
+        - name: WORDPRESS_DB_HOST
+          value: {{ include "wp-chart.fullname" . }}-mysql
+        - name: WORDPRESS_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "wp-chart.fullname" . }}-mysql-secret
+              key: mysql-password
+        - name: WORDPRESS_DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "wp-chart.fullname" . }}-mysql-secret
+              key: mysql-user
+        - name: WORDPRESS_DB_NAME
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "wp-chart.fullname" . }}-mysql-secret
+              key: mysql-database
+        ports:
+        - containerPort: {{ .Values.wordpress.port }}
+          name: wordpress
+        volumeMounts:
+        - name: wordpress-persistent-storage
+          mountPath: /var/www/html
+      volumes:
+      - name: wordpress-persistent-storage
+        persistentVolumeClaim:
+          claimName: {{ include "wp-chart.fullname" . }}-wordpress-pvc

@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "wp-chart.fullname" . }}-ingress
+  labels:
+    {{- include "wp-chart.labels" . | nindent 4 }}
+  annotations:
+    kubernetes.io/ingress.class: {{ .Values.wordpress.ingress.ingressClass | quote }}
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: {{ .Values.wordpress.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "wp-chart.fullname" . }}-wordpress
+                port:
+                  number: {{ .Values.wordpress.port }}
